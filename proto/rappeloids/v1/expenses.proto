@@ -282,6 +282,9 @@ message GetExpenseTripRequest {
 
 message CreateExpenseTripRequest {
   ExpenseTrip expense_trip = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional client-assigned identifier for idempotent creation (AIP-133).
+  string expense_trip_id = 2 [(google.api.field_behavior) = OPTIONAL];
 }
 
 message UpdateExpenseTripRequest {
@@ -333,6 +336,9 @@ message CreateExpenseRequest {
     (google.api.resource_reference).type = "rappeloids.app/ExpenseTrip"
   ];
   Expense expense = 2 [(google.api.field_behavior) = REQUIRED];
+
+  // Optional client-assigned UUID for idempotent creation (AIP-133).
+  string expense_id = 3 [(google.api.field_behavior) = OPTIONAL];
 }
 
 message UpdateExpenseRequest {

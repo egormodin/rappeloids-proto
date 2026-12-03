@@ -4597,16 +4597,21 @@ public struct GetExpenseTripRequest: ProtoBinaryMessage {
 
 public struct CreateExpenseTripRequest: ProtoBinaryMessage {
     public var expenseTripStorage: ExpenseTrip? = nil
+    public var expenseTripId: String = ""
     public var expenseTrip: ExpenseTrip {
         get { expenseTripStorage ?? ExpenseTrip() }
         set { expenseTripStorage = newValue }
     }
 
     public init() {}
-    public init(expenseTrip: ExpenseTrip) { self.expenseTripStorage = expenseTrip }
+    public init(expenseTrip: ExpenseTrip, expenseTripId: String = "") {
+        self.expenseTripStorage = expenseTrip
+        self.expenseTripId = expenseTripId
+    }
 
     public func encodeToProtoWire(writer: inout ProtoWireWriter) {
         writer.writeOptionalMessageField(fieldNumber: 1, message: expenseTripStorage)
+        writer.writeStringField(fieldNumber: 2, value: expenseTripId)
     }
 
     public mutating func decodeFieldFromProtoWire(
@@ -4614,9 +4619,12 @@ public struct CreateExpenseTripRequest: ProtoBinaryMessage {
         wireType: ProtoWireType,
         reader: inout ProtoWireReader
     ) throws {
-        if fieldNumber == 1 && wireType == .lengthDelimited {
+        switch (fieldNumber, wireType) {
+        case (1, .lengthDelimited):
             expenseTripStorage = try reader.readMessage()
-        } else {
+        case (2, .lengthDelimited):
+            expenseTripId = try reader.readString()
+        default:
             try reader.skipField(wireType: wireType)
         }
     }
@@ -4781,6 +4789,7 @@ public struct GetExpenseRequest: ProtoBinaryMessage {
 public struct CreateExpenseRequest: ProtoBinaryMessage {
     public var parent: String = ""
     public var expenseStorage: Expense? = nil
+    public var expenseId: String = ""
 
     public var expense: Expense {
         get { expenseStorage ?? Expense() }
@@ -4788,14 +4797,16 @@ public struct CreateExpenseRequest: ProtoBinaryMessage {
     }
 
     public init() {}
-    public init(parent: String, expense: Expense) {
+    public init(parent: String, expense: Expense, expenseId: String = "") {
         self.parent = parent
         self.expenseStorage = expense
+        self.expenseId = expenseId
     }
 
     public func encodeToProtoWire(writer: inout ProtoWireWriter) {
         writer.writeStringField(fieldNumber: 1, value: parent)
         writer.writeOptionalMessageField(fieldNumber: 2, message: expenseStorage)
+        writer.writeStringField(fieldNumber: 3, value: expenseId)
     }
 
     public mutating func decodeFieldFromProtoWire(
@@ -4806,6 +4817,7 @@ public struct CreateExpenseRequest: ProtoBinaryMessage {
         switch (fieldNumber, wireType) {
         case (1, .lengthDelimited): parent = try reader.readString()
         case (2, .lengthDelimited): expenseStorage = try reader.readMessage()
+        case (3, .lengthDelimited): expenseId = try reader.readString()
         default: try reader.skipField(wireType: wireType)
         }
     }
