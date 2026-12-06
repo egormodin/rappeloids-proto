@@ -890,6 +890,7 @@ public struct Region: ProtoBinaryMessage, Identifiable {
     public var displayName: String = ""
     public var parentRegion: String = ""
     public var state: State = .stateUnspecified
+    public var sortOrder: Int32 = 0
 
     public init() {}
 
@@ -898,13 +899,15 @@ public struct Region: ProtoBinaryMessage, Identifiable {
         id: String = "",
         displayName: String = "",
         parentRegion: String = "",
-        state: State = .stateUnspecified
+        state: State = .stateUnspecified,
+        sortOrder: Int32 = 0
     ) {
         self.name = name
         self.id = id
         self.displayName = displayName
         self.parentRegion = parentRegion
         self.state = state
+        self.sortOrder = sortOrder
     }
 
     public func encodeToProtoWire(writer: inout ProtoWireWriter) {
@@ -913,6 +916,7 @@ public struct Region: ProtoBinaryMessage, Identifiable {
         writer.writeStringField(fieldNumber: 3, value: displayName)
         writer.writeStringField(fieldNumber: 4, value: parentRegion)
         writer.writeEnumField(fieldNumber: 5, rawNumber: state.rawValue)
+        writer.writeInt32Field(fieldNumber: 6, value: sortOrder)
     }
 
     public mutating func decodeFieldFromProtoWire(
@@ -931,6 +935,8 @@ public struct Region: ProtoBinaryMessage, Identifiable {
             parentRegion = try reader.readString()
         case (5, .varint):
             state = State(rawValue: try reader.readInt32()) ?? .stateUnspecified
+        case (6, .varint):
+            sortOrder = try reader.readInt32()
         default:
             try reader.skipField(wireType: wireType)
         }
@@ -1082,6 +1088,93 @@ public struct DeleteRegionRequest: ProtoBinaryMessage {
     ) throws {
         if fieldNumber == 1 && wireType == .lengthDelimited {
             name = try reader.readString()
+        } else {
+            try reader.skipField(wireType: wireType)
+        }
+    }
+}
+
+public struct SiblingRegionOrder: ProtoBinaryMessage {
+    public var parentRegion: String = ""
+    public var regionNames: [String] = []
+    public var regionNamesList: [String] { regionNames }
+    public var regionNamesCount: Int { regionNames.count }
+
+    public init() {}
+    public init(parentRegion: String = "", regionNames: [String] = []) {
+        self.parentRegion = parentRegion
+        self.regionNames = regionNames
+    }
+
+    public func encodeToProtoWire(writer: inout ProtoWireWriter) {
+        writer.writeStringField(fieldNumber: 1, value: parentRegion)
+        writer.writeRepeatedStringField(fieldNumber: 2, values: regionNames)
+    }
+
+    public mutating func decodeFieldFromProtoWire(
+        fieldNumber: Int,
+        wireType: ProtoWireType,
+        reader: inout ProtoWireReader
+    ) throws {
+        switch (fieldNumber, wireType) {
+        case (1, .lengthDelimited):
+            parentRegion = try reader.readString()
+        case (2, .lengthDelimited):
+            regionNames.append(try reader.readString())
+        default:
+            try reader.skipField(wireType: wireType)
+        }
+    }
+}
+
+public struct ReorderRegionsRequest: ProtoBinaryMessage {
+    public var groups: [SiblingRegionOrder] = []
+    public var groupsList: [SiblingRegionOrder] { groups }
+    public var groupsCount: Int { groups.count }
+
+    public init() {}
+    public init(groups: [SiblingRegionOrder] = []) {
+        self.groups = groups
+    }
+
+    public func encodeToProtoWire(writer: inout ProtoWireWriter) {
+        writer.writeRepeatedMessageField(fieldNumber: 1, messages: groups)
+    }
+
+    public mutating func decodeFieldFromProtoWire(
+        fieldNumber: Int,
+        wireType: ProtoWireType,
+        reader: inout ProtoWireReader
+    ) throws {
+        if fieldNumber == 1 && wireType == .lengthDelimited {
+            groups.append(try reader.readMessage())
+        } else {
+            try reader.skipField(wireType: wireType)
+        }
+    }
+}
+
+public struct ReorderRegionsResponse: ProtoBinaryMessage {
+    public var regions: [Region] = []
+    public var regionsList: [Region] { regions }
+    public var regionsCount: Int { regions.count }
+
+    public init() {}
+    public init(regions: [Region] = []) {
+        self.regions = regions
+    }
+
+    public func encodeToProtoWire(writer: inout ProtoWireWriter) {
+        writer.writeRepeatedMessageField(fieldNumber: 1, messages: regions)
+    }
+
+    public mutating func decodeFieldFromProtoWire(
+        fieldNumber: Int,
+        wireType: ProtoWireType,
+        reader: inout ProtoWireReader
+    ) throws {
+        if fieldNumber == 1 && wireType == .lengthDelimited {
+            regions.append(try reader.readMessage())
         } else {
             try reader.skipField(wireType: wireType)
         }

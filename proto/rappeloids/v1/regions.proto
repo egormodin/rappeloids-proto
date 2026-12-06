@@ -57,6 +57,15 @@ service RegionsService {
     };
     option (google.api.method_signature) = "name";
   }
+
+  // Atomically updates display sort order for one or more sibling region groups (AIP-136).
+  // Requires Administrator permissions.
+  rpc ReorderRegions(ReorderRegionsRequest) returns (ReorderRegionsResponse) {
+    option (google.api.http) = {
+      post: "/v1/regions:reorder"
+      body: "*"
+    };
+  }
 }
 
 // Region resource representation following AIP-122.
@@ -99,6 +108,10 @@ message Region {
 
   // Region visibility state.
   State state = 5 [(google.api.field_behavior) = OPTIONAL];
+
+  // Zero-based display sort order among sibling regions sharing the same parent_region.
+  // Siblings with equal sort_order break ties alphabetically by display_name.
+  int32 sort_order = 6 [(google.api.field_behavior) = OPTIONAL];
 }
 
 message ListRegionsRequest {}
@@ -134,4 +147,32 @@ message DeleteRegionRequest {
     (google.api.field_behavior) = REQUIRED,
     (google.api.resource_reference).type = "rappeloids.app/Region"
   ];
+}
+
+// Ordered list of sibling regions under a single parent region.
+message SiblingRegionOrder {
+  // Optional parent region resource name ("regions/{region_id}").
+  // Empty string indicates top-level root regions.
+  string parent_region = 1 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.resource_reference).type = "rappeloids.app/Region"
+  ];
+
+  // Ordered sibling region resource names ("regions/{region_id}") under parent_region.
+  repeated string region_names = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.resource_reference).type = "rappeloids.app/Region"
+  ];
+}
+
+// Request message for ReorderRegions.
+message ReorderRegionsRequest {
+  // One or more sibling groups whose display order should be updated atomically.
+  repeated SiblingRegionOrder groups = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+// Response message for ReorderRegions.
+message ReorderRegionsResponse {
+  // Full updated list of regions ordered in canonical tree pre-order.
+  repeated Region regions = 1;
 }
