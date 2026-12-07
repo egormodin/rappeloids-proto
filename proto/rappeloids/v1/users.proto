@@ -11,6 +11,7 @@ import "google/api/field_behavior.proto";
 import "google/api/resource.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
 
 // Service managing user accounts, authentication profiles, and preferences (AIP-121).
 service UsersService {
@@ -196,6 +197,9 @@ message User {
 
   // Map layer or style preference.
   MapOption map_option = 13 [(google.api.field_behavior) = OPTIONAL];
+
+  // Timestamp when the user last logged in or entered the application (AIP-142).
+  google.protobuf.Timestamp last_login_time = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 message GetUserRequest {

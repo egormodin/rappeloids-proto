@@ -501,6 +501,13 @@ public struct User: ProtoBinaryMessage, Identifiable {
     public var isHiddenInHistory: Bool = false
     public var unitSystem: UnitSystem = .unitSystemUnspecified
     public var mapOption: MapOption = .mapOptionUnspecified
+    public var lastLoginTimeStorage: ProtoTimestamp? = nil
+
+    public var lastLoginTime: ProtoTimestamp {
+        get { lastLoginTimeStorage ?? ProtoTimestamp() }
+        set { lastLoginTimeStorage = newValue }
+    }
+    public var hasLastLoginTime: Bool { lastLoginTimeStorage != nil }
 
     public init() {}
 
@@ -516,7 +523,8 @@ public struct User: ProtoBinaryMessage, Identifiable {
         colorScheme: ColorScheme = .colorSchemeUnspecified,
         isHiddenInHistory: Bool = false,
         unitSystem: UnitSystem = .unitSystemUnspecified,
-        mapOption: MapOption = .mapOptionUnspecified
+        mapOption: MapOption = .mapOptionUnspecified,
+        lastLoginTime: ProtoTimestamp? = nil
     ) {
         self.name = name
         self.email = email
@@ -530,6 +538,7 @@ public struct User: ProtoBinaryMessage, Identifiable {
         self.isHiddenInHistory = isHiddenInHistory
         self.unitSystem = unitSystem
         self.mapOption = mapOption
+        self.lastLoginTimeStorage = lastLoginTime
     }
 
     public func encodeToProtoWire(writer: inout ProtoWireWriter) {
@@ -545,6 +554,7 @@ public struct User: ProtoBinaryMessage, Identifiable {
         writer.writeBoolField(fieldNumber: 11, value: isHiddenInHistory)
         writer.writeEnumField(fieldNumber: 12, rawNumber: unitSystem.rawValue)
         writer.writeEnumField(fieldNumber: 13, rawNumber: mapOption.rawValue)
+        writer.writeOptionalMessageField(fieldNumber: 14, message: lastLoginTimeStorage)
     }
 
     public mutating func decodeFieldFromProtoWire(
@@ -577,6 +587,8 @@ public struct User: ProtoBinaryMessage, Identifiable {
             unitSystem = UnitSystem(rawValue: try reader.readInt32()) ?? .unitSystemUnspecified
         case (13, .varint):
             mapOption = MapOption(rawValue: try reader.readInt32()) ?? .mapOptionUnspecified
+        case (14, .lengthDelimited):
+            lastLoginTimeStorage = try reader.readMessage()
         default:
             try reader.skipField(wireType: wireType)
         }
