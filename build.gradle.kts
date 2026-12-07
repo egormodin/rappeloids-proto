@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "app.rappeloids"
-version = "1.6.9"
+version = "1.6.10"
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17

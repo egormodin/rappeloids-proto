@@ -162,6 +162,14 @@ message User {
     USGS_7_5_QUADS = 6;
   }
 
+  // Client platform used when a user enters the application.
+  enum LoginPlatform {
+    LOGIN_PLATFORM_UNSPECIFIED = 0;
+    WEB = 1;
+    ANDROID = 2;
+    IOS = 3;
+  }
+
   // Resource name: "users/{user_id}"
   string name = 1 [(google.api.field_behavior) = IDENTIFIER];
 
@@ -200,6 +208,9 @@ message User {
 
   // Timestamp when the user last logged in or entered the application (AIP-142).
   google.protobuf.Timestamp last_login_time = 14 [(google.api.field_behavior) = OUTPUT_ONLY];
+
+  // Client platform used for the user's most recent login or entry.
+  LoginPlatform last_login_platform = 15 [(google.api.field_behavior) = OUTPUT_ONLY];
 }
 
 message GetUserRequest {

@@ -489,6 +489,21 @@ public struct User: ProtoBinaryMessage, Identifiable {
         public static func forNumber(_ rawNumber: Int32) -> MapOption? { MapOption(rawValue: rawNumber) }
     }
 
+    public enum LoginPlatform: Int32, CaseIterable, Sendable, Hashable {
+        case loginPlatformUnspecified = 0
+        case web = 1
+        case android = 2
+        case ios = 3
+
+        public static let LOGIN_PLATFORM_UNSPECIFIED: LoginPlatform = .loginPlatformUnspecified
+        public static let WEB: LoginPlatform = .web
+        public static let ANDROID: LoginPlatform = .android
+        public static let IOS: LoginPlatform = .ios
+
+        public var number: Int32 { rawValue }
+        public static func forNumber(_ rawNumber: Int32) -> LoginPlatform? { LoginPlatform(rawValue: rawNumber) }
+    }
+
     public var name: String = ""
     public var email: String = ""
     public var displayName: String = ""
@@ -502,6 +517,7 @@ public struct User: ProtoBinaryMessage, Identifiable {
     public var unitSystem: UnitSystem = .unitSystemUnspecified
     public var mapOption: MapOption = .mapOptionUnspecified
     public var lastLoginTimeStorage: ProtoTimestamp? = nil
+    public var lastLoginPlatform: LoginPlatform = .loginPlatformUnspecified
 
     public var lastLoginTime: ProtoTimestamp {
         get { lastLoginTimeStorage ?? ProtoTimestamp() }
@@ -524,7 +540,8 @@ public struct User: ProtoBinaryMessage, Identifiable {
         isHiddenInHistory: Bool = false,
         unitSystem: UnitSystem = .unitSystemUnspecified,
         mapOption: MapOption = .mapOptionUnspecified,
-        lastLoginTime: ProtoTimestamp? = nil
+        lastLoginTime: ProtoTimestamp? = nil,
+        lastLoginPlatform: LoginPlatform = .loginPlatformUnspecified
     ) {
         self.name = name
         self.email = email
@@ -539,6 +556,7 @@ public struct User: ProtoBinaryMessage, Identifiable {
         self.unitSystem = unitSystem
         self.mapOption = mapOption
         self.lastLoginTimeStorage = lastLoginTime
+        self.lastLoginPlatform = lastLoginPlatform
     }
 
     public func encodeToProtoWire(writer: inout ProtoWireWriter) {
@@ -555,6 +573,7 @@ public struct User: ProtoBinaryMessage, Identifiable {
         writer.writeEnumField(fieldNumber: 12, rawNumber: unitSystem.rawValue)
         writer.writeEnumField(fieldNumber: 13, rawNumber: mapOption.rawValue)
         writer.writeOptionalMessageField(fieldNumber: 14, message: lastLoginTimeStorage)
+        writer.writeEnumField(fieldNumber: 15, rawNumber: lastLoginPlatform.rawValue)
     }
 
     public mutating func decodeFieldFromProtoWire(
@@ -589,6 +608,8 @@ public struct User: ProtoBinaryMessage, Identifiable {
             mapOption = MapOption(rawValue: try reader.readInt32()) ?? .mapOptionUnspecified
         case (14, .lengthDelimited):
             lastLoginTimeStorage = try reader.readMessage()
+        case (15, .varint):
+            lastLoginPlatform = LoginPlatform(rawValue: try reader.readInt32()) ?? .loginPlatformUnspecified
         default:
             try reader.skipField(wireType: wireType)
         }
