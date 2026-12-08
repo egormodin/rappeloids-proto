@@ -177,6 +177,9 @@ message TripStep {
     RestStep rest = 9;
     RegionChangeStep region_change = 10;
   }
+
+  // Optional single alternative option for this itinerary step.
+  TripStep alternative = 11 [(google.api.field_behavior) = OPTIONAL];
 }
 
 // 1. Canyon Step (Canyoneering / Activity)

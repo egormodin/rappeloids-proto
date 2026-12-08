@@ -3820,6 +3820,7 @@ public struct TripStep: ProtoBinaryMessage, Identifiable {
     public var housingStorage: HousingStep? = nil
     public var restStorage: RestStep? = nil
     public var regionChangeStorage: RegionChangeStep? = nil
+    private var alternativeStorage: [TripStep] = []
 
     public var canyon: CanyonStep {
         get { canyonStorage ?? CanyonStep() }
@@ -3863,6 +3864,10 @@ public struct TripStep: ProtoBinaryMessage, Identifiable {
             regionChangeStorage = newValue
         }
     }
+    public var alternative: TripStep {
+        get { alternativeStorage.first ?? TripStep() }
+        set { alternativeStorage = [newValue] }
+    }
 
     public var hasCanyon: Bool { canyonStorage != nil }
     public var hasFlight: Bool { flightStorage != nil }
@@ -3870,6 +3875,7 @@ public struct TripStep: ProtoBinaryMessage, Identifiable {
     public var hasHousing: Bool { housingStorage != nil }
     public var hasRest: Bool { restStorage != nil }
     public var hasRegionChange: Bool { regionChangeStorage != nil }
+    public var hasAlternative: Bool { !alternativeStorage.isEmpty }
 
     private mutating func clearOneofSteps() {
         canyonStorage = nil
@@ -3892,7 +3898,8 @@ public struct TripStep: ProtoBinaryMessage, Identifiable {
         drive: DriveStep? = nil,
         housing: HousingStep? = nil,
         rest: RestStep? = nil,
-        regionChange: RegionChangeStep? = nil
+        regionChange: RegionChangeStep? = nil,
+        alternative: TripStep? = nil
     ) {
         self.id = id
         self.title = title
@@ -3904,6 +3911,7 @@ public struct TripStep: ProtoBinaryMessage, Identifiable {
         self.housingStorage = housing
         self.restStorage = rest
         self.regionChangeStorage = regionChange
+        self.alternativeStorage = alternative.map { [$0] } ?? []
     }
 
     public func encodeToProtoWire(writer: inout ProtoWireWriter) {
@@ -3917,6 +3925,7 @@ public struct TripStep: ProtoBinaryMessage, Identifiable {
         writer.writeOptionalMessageField(fieldNumber: 8, message: housingStorage)
         writer.writeOptionalMessageField(fieldNumber: 9, message: restStorage)
         writer.writeOptionalMessageField(fieldNumber: 10, message: regionChangeStorage)
+        writer.writeOptionalMessageField(fieldNumber: 11, message: alternativeStorage.first)
     }
 
     public mutating func decodeFieldFromProtoWire(
@@ -3947,6 +3956,9 @@ public struct TripStep: ProtoBinaryMessage, Identifiable {
         case (10, .lengthDelimited):
             clearOneofSteps()
             regionChangeStorage = try reader.readMessage()
+        case (11, .lengthDelimited):
+            let decodedAlternative: TripStep = try reader.readMessage()
+            alternativeStorage = [decodedAlternative]
         default:
             try reader.skipField(wireType: wireType)
         }
